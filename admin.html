@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papa's Girl · Admin</title>
+<style>body{margin:0;background:#0a0a0a;color:#f3f1ec;font:16px/1.5 system-ui,sans-serif;padding:20px;max-width:760px;margin-inline:auto}h1{font-weight:500;font-size:26px;margin:0 0 4px}p,small,li{color:#a79d8b}label{display:block;margin:12px 0 4px;font-size:14px}input,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#1c1c1c;color:inherit}button{cursor:pointer;margin-top:10px}.g{background:#f2b31b;color:#111;font-weight:700;border-color:#f2b31b}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}.th div{position:relative}.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#222}.th button{position:absolute;top:5px;right:5px;width:30px;height:30px;padding:0;margin:0;border-radius:50%;background:#000b;border:0}#st{min-height:1.5em;color:#f2b31b;margin:10px 0}.hide{display:none}a{color:#f2b31b}</style></head><body>
+<h1>Manage photos</h1><p>Papa's Girl Event Planners</p>
+<div id="setup"><ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li><li>Repository access: <b>Only select repositories</b>, choose this website's repository.</li><li>Permissions, Repository: set <b>Contents</b> to <b>Read and write</b>. Create the token and paste it below.</li></ol>
+<div class="row"><div><label for="o">GitHub username</label><input id="o" autocapitalize="none"></div><div><label for="r">Repository name</label><input id="r" autocapitalize="none"></div></div>
+<label for="b">Branch</label><input id="b" value="main"><label for="t">Token</label><input id="t" type="password" autocomplete="off" placeholder="github_pat_…"><button class="g" id="go">Connect</button><small>The token stays in this browser only.</small></div>
+<div id="main" class="hide"><label for="c">Collection</label><select id="c"></select><input id="f" type="file" accept="image/*" multiple hidden><button class="g" id="add">Add photos</button><div class="th" id="th"></div><button id="out">Disconnect this device</button></div>
+<div id="st" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),C={wedding:'Wedding',neon:'Neon Magic',birthday:'Birthday',mehandi:'Mehandi'};
+let cfg=JSON.parse(localStorage.getItem('pg')||'null'),list=[],sha='';
+const say=t=>$('#st').textContent=t;
+$('#c').innerHTML=Object.keys(C).map(k=>`<option value="${k}">${C[k]}</option>`).join('');
+const h=location.hostname;$('#o').value=cfg?cfg.o:(h.endsWith('.github.io')?h.split('.')[0]:'');$('#r').value=cfg?cfg.r:(location.pathname.split('/')[1]||'').replace(/\.html$/,'');if(cfg)$('#b').value=cfg.b;
+async function api(path,o={}){const r=await fetch(`https://api.github.com/repos/${cfg.o}/${cfg.r}/contents/${path}`+(o.q||''),{method:o.m||'GET',headers:{Authorization:'Bearer '+cfg.t,Accept:'application/vnd.github+json'},body:o.body?JSON.stringify(o.body):undefined});
+if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===401?'The token was not accepted. Check it and try again.':r.status===404?'Not found. Check the username, repository name and token permissions.':(e.message||'GitHub error '+r.status))}return r.json()}
+const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function load(){say('Loading…');const j=await api('gallery.json',{q:'?ref='+cfg.b+'&t='+Date.now()});sha=j.sha;list=JSON.parse(dec(j.content));$('#setup').classList.add('hide');$('#main').classList.remove('hide');render();say('')}
+async function saveList(msg){const j=await api('gallery.json',{m:'PUT',body:{message:msg,branch:cfg.b,sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(list,null,1))))}});sha=j.content.sha}
+function render(){const c=$('#c').value,box=$('#th');box.innerHTML='';const l=list.filter(x=>x.c===c);if(!l.length)box.textContent='No photos in this collection yet.';l.forEach(x=>{const d=document.createElement('div'),i=new Image(),b=document.createElement('button');i.src=x.s;i.alt='';b.textContent='✕';b.setAttribute('aria-label','Remove photo');b.onclick=()=>del(x.id);d.append(i,b);box.append(d)})}
+async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=bm.width*k;cv.height=bm.height*k;cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(r,'image/jpeg',.82))}
+const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl)});
+$('#go').onclick=async()=>{cfg={o:$('#o').value.trim(),r:$('#r').value.trim(),b:$('#b').value.trim()||'main',t:$('#t').value.trim()};try{await load();localStorage.setItem('pg',JSON.stringify(cfg))}catch(e){say(e.message)}};
+$('#add').onclick=()=>$('#f').click();$('#c').onchange=render;
+$('#f').onchange=async e=>{const c=$('#c').value,fs=[...e.target.files],added=[];if(!fs.length)return;
+try{for(let i=0;i<fs.length;i++){say(`Uploading ${i+1} of ${fs.length}…`);const name=`images/${c}-${Date.now()}-${i}.jpg`;await api(name,{m:'PUT',body:{message:'Add photo',branch:cfg.b,content:await b64(await shrink(fs[i]))}});added.push({id:'u'+Date.now()+i,c,s:name})}
+list.push(...added);await saveList('Update gallery');say(added.length+' photo(s) added. The website updates in about a minute.')}
+catch(err){if(added.length){list.push(...added);try{await saveList('Update gallery')}catch(x){}}say('Problem: '+err.message)}e.target.value='';render()};
+async function del(id){const x=list.find(i=>i.id===id);if(!x||!confirm('Remove this photo from the website?'))return;
+try{say('Removing…');list=list.filter(i=>i.id!==id);await saveList('Remove photo');try{const g=await api(x.s,{q:'?ref='+cfg.b});await api(x.s,{m:'DELETE',body:{message:'Delete photo',branch:cfg.b,sha:g.sha}})}catch(z){}say('Removed. The website updates in about a minute.')}catch(err){say('Problem: '+err.message);try{await load()}catch(z){}}render()}
+$('#out').onclick=()=>{localStorage.removeItem('pg');location.reload()};
+if(cfg)load().catch(e=>{say(e.message);$('#setup').classList.remove('hide')});
+</script></body></html>
