@@ -73,6 +73,15 @@ body.in .rv{opacity:1;transform:none}
 .pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{border:1px solid #f3f1ecaa;background:none;border-radius:99px;padding:6px 13px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;transition:background .25s,color .25s,transform .25s}
 .pill:hover,.pill.on{background:var(--c);color:#111;transform:translateY(-2px)}
+/* services */
+.sv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:30px}
+.sc{background:#fff;border-radius:24px;padding:24px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;position:relative;opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s,background .35s,color .35s;transition-delay:calc(var(--i)*90ms),calc(var(--i)*90ms),0s,0s}
+.sc.v{opacity:1;transform:none}.sc.v:hover{transform:translateY(-8px);background:#111;color:var(--c);transition-delay:0s}
+.sc small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a58a3c}
+.sc svg{width:54px;height:54px;stroke:#111;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s,stroke .3s}
+.sc:hover svg{stroke:var(--g);transform:rotate(-8deg) scale(1.15)}
+.sc h3{margin:16px 0 6px;font-weight:400;font-size:26px;line-height:1;letter-spacing:-.03em;text-transform:uppercase}
+.sc p{margin:0;font-size:14px;color:#777;transition:color .3s}.sc:hover p{color:#bbb}
 /* intro */
 .cream{background:var(--c);color:#111}
 .ints{position:relative;padding:clamp(40px,6vw,80px) clamp(18px,4vw,48px) 40px}
@@ -110,6 +119,7 @@ h2{margin:0;font-weight:400;font-size:clamp(34px,6vw,84px);line-height:.95;lette
 .cta h2{max-width:none;margin:0 auto 14px}
 .cta p{max-width:46ch;margin:0 auto 28px;color:#bbb}
 .wa{display:inline-flex;align-items:center;gap:12px;background:var(--c);color:#111;text-decoration:none;border-radius:99px;padding:16px 28px;font-size:20px;font-weight:500;transition:transform .2s,background .2s}
+.wa{margin:6px}.wa.ig{background:none;color:var(--c);border:1px solid #f3f1ec66}.wa.ig:hover{background:var(--c);color:#111}
 .wa:hover{background:var(--g);color:#111;transform:scale(1.04)}
 footer{background:var(--k);text-align:center;padding:20px 20px 40px;color:var(--mut);font-size:13px}
 /* lightbox */
@@ -172,7 +182,7 @@ $('#app').innerHTML=`
 <div class="bg on" data-c="home" style="background-image:url(${A.hero})"></div>
 ${K.map(c=>`<div class="bg" data-c="${c}"></div>`).join('')}
 <div class="top"><a class="lg rv" href="#top" aria-label="Papa's Girl Event Planners" id="lg"><span class="lgi"><img src="${A.logo}" alt="Papa's Girl Event Planners logo"><i class="st a">✦</i><i class="st b">✦</i><i class="st c">✦</i><i class="st d">✦</i></span></a>
-<nav class="hn rv" style="--d:1"><a href="#top">Home</a><a href="#work">Collections</a><a href="${WA}" target="_blank" rel="noopener">Contact</a><a class="pl" href="#work" aria-label="View designs">+</a><a class="pl" href="${WA}" target="_blank" rel="noopener" aria-label="WhatsApp us">+</a></nav></div>
+<nav class="hn rv" style="--d:1"><a href="#top">Home</a><a href="#work">Collections</a><a href="#services">Services</a><a href="${WA}" target="_blank" rel="noopener">Contact</a><a class="pl" href="#work" aria-label="View designs">+</a><a class="pl" href="${WA}" target="_blank" rel="noopener" aria-label="WhatsApp us">+</a></nav></div>
 <h1 aria-label="A perfect event planner"><span class="w"><span style="--i:0">A perfect</span></span><span class="w"><span style="--i:1">event</span></span><span class="w"><span style="--i:2">planner</span></span></h1>
 <div class="lf rv" style="--d:3"><b>Stages that<br>tell your story/</b><small>Wedding, neon, birthday and mehandi stages, designed around you.</small></div>
 <div class="bl rv" style="--d:4"><button class="num" id="num" aria-label="Four signature collections"><strong id="n4">04</strong><small>Signature<br>collections</small></button><div class="gl">Papa's Girl<br>Event Planners<i>✦</i></div></div>
@@ -185,11 +195,11 @@ ${K.map(c=>`<div class="bg" data-c="${c}"></div>`).join('')}
 <div class="lat">${A.latest.map(s=>`<img loading="lazy" src="${s}" alt="Recent Papa's Girl stage project">`).join('')}</div>
 <a class="ol" href="#work">Our latest projects</a></div>
 <section class="w" id="work"><div class="gh"><h2>Everything your celebration needs to <em>shine</em></h2>
-<div class="chips" id="chips"></div></div><div class="grid" id="grid"></div></section></div>
+<div class="chips" id="chips"></div></div><div class="grid" id="grid"></div></section><section class="w" id="services"><div class="gh"><h2>More than stages, <em>one team.</em></h2></div><div class="sv"><article class="sc" style="--i:0"><div><small>01</small></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11M3 21h18M9 21v-4h6v4"/></svg><h3>Stage decoration</h3><p>Wedding, neon, birthday and mehandi stages designed around you.</p></div></article><article class="sc" style="--i:1"><div><small>02</small></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 8V6M10 6h4"/></svg><h3>Catering &amp; food</h3><p>Food and catering for your guests, planned together with your event.</p></div></article><article class="sc" style="--i:2"><div><small>03</small></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/></svg><h3>Videography</h3><p>Videographers to capture your celebration from start to finish.</p></div></article><article class="sc" style="--i:3"><div><small>04</small></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="10" rx="5"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/></svg><h3>Games &amp; activities</h3><p>Games and activities to keep every guest entertained.</p></div></article></div></section></div>
 <section class="cta" id="custom"><h2>Share your vision. We shape the stage.</h2>
 <p>Your colours, your mood, your story. Message us and we will design a stage that feels unmistakably yours.</p>
-<a class="wa" href="${WA}" target="_blank" rel="noopener">WhatsApp 79940 82232</a></section>
-<footer>Papa's Girl Event Planners · A perfect event planner</footer></div>
+<a class="wa" href="${WA}" target="_blank" rel="noopener">WhatsApp 79940 82232</a><a class="wa ig" href="https://www.instagram.com/papas_girl_eventplanners/" target="_blank" rel="noopener">Instagram @papas_girl_eventplanners</a></section>
+<footer>Papa's Girl Event Planners · A perfect event planner · <a href="https://www.instagram.com/papas_girl_eventplanners/" target="_blank" rel="noopener">Instagram</a></footer></div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer"><button class="lbb x" aria-label="Close">✕</button><button class="lbb p" aria-label="Previous">‹</button><img alt=""><button class="lbb n" aria-label="Next">›</button><p></p></div>
 <button id="ab">Admin</button>
 <aside id="ad" aria-label="Admin panel"><h3>Manage photos</h3><p>Add or remove photos, then publish to update the live website.</p>
@@ -214,6 +224,7 @@ function showLb(){const x=lbList[lbI];if(!x)return;const im=$('#lb img');im.styl
 function stepLb(d){lbI=(lbI+d+lbList.length)%lbList.length;showLb()}
 function closeLb(){$('#lb').classList.remove('on');document.body.classList.remove('lock')}
 function wire(){
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}}),{threshold:.2});$$('.sc').forEach(c=>io.observe(c));
 $$('.pill').forEach(t=>{t.onmouseenter=()=>setBg(t.dataset.c);t.onfocus=()=>setBg(t.dataset.c);t.onclick=()=>{filter=t.dataset.c;gallery();document.getElementById('work').scrollIntoView({behavior:'smooth'})}});
 $('#pills').onmouseleave=()=>setBg('home');
 $('#num').onclick=$('#arw').onclick=()=>document.getElementById('work').scrollIntoView({behavior:'smooth'});
